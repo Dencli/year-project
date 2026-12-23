@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 .ipynb_checkpoints/
 .pytest_cache/
+*.db
+.mypy_cache/
+.ruff_cache/
