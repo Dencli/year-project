@@ -8,3 +8,7 @@ __pycache__/
 .pytest_cache/
 notebooks/
 *.db
+*.egg-info/
+build/
+.mypy_cache/
+.ruff_cache/

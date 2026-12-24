@@ -1,8 +1,8 @@
-import pandas as pd
-from pathlib import Path
 import pickle
-import numpy as np
+from pathlib import Path
 
+import numpy as np
+import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent # путь к корню проекта
 MODEL_PATH = BASE_DIR/"artifacts"/"my_model.pickle"

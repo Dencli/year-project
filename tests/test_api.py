@@ -1,6 +1,7 @@
-from fastapi.testclient import TestClient
-from app.main import app
 import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
 from app.ml.predictor import loaded_data
 
 client = TestClient(app)
