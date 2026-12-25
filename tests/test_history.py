@@ -111,7 +111,7 @@ def test_expired_token(auth: None) -> None:
     assert response.status_code == 401
 
 
-def test_health_without_table() -> None:
+def test_database_without_table() -> None:
     engine = create_engine(
         'sqlite://', connect_args={'check_same_thread': False}, poolclass=StaticPool
     )
@@ -124,6 +124,7 @@ def test_health_without_table() -> None:
     app.dependency_overrides[get_db] = empty_db
     try:
         assert client.get('/health').status_code == 503
+        assert client.post('/forward', json=valid_data).status_code == 503
     finally:
         app.dependency_overrides[get_db] = previous
         engine.dispose()

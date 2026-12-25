@@ -14,12 +14,12 @@ from app.models import Prediction
 from app.routers.history import router as history_router
 from app.scemas import AnimalInput, HealthResponse, InfoResponse, PredictionResponse
 
-app = FastAPI()
+app = FastAPI(title='Home Finder')
 app.include_router(auth_router)
 app.include_router(history_router)
 
 
-@app.get('/info', response_model=InfoResponse)
+@app.get('/info', response_model=InfoResponse, summary='информация о сервисе и модели')
 def info() -> InfoResponse:
     return InfoResponse(
         name='Home_finder',
@@ -32,6 +32,7 @@ def info() -> InfoResponse:
 @app.get(
     '/health',
     response_model=HealthResponse,
+    summary='проверка доступности модели и базы данных',
     responses={503: {'description': 'модель или база данных недоступны'}},
 )
 def health(db: Annotated[Session, Depends(get_db)]) -> HealthResponse:
@@ -44,11 +45,22 @@ def health(db: Annotated[Session, Depends(get_db)]) -> HealthResponse:
     return HealthResponse(status='OK', model_loaded=True)
 
 
-@app.post('/forward', response_model=PredictionResponse)
+@app.post(
+    '/forward',
+    response_model=PredictionResponse,
+    summary='предсказание по карточке животного',
+    description='возвращает вероятность усыновления за 30 дней и сохраняет результат в истории.',
+    responses={503: {'description': 'модель или база данных недоступны'}},
+)
 def forward(
     data: AnimalInput, db: Annotated[Session, Depends(get_db)]
 ) -> PredictionResponse:
     started = perf_counter()
-    result = PredictionResponse.model_validate(predict(data.model_dump()))
-    save_prediction(db, data, result, started)
+    if loaded_data.get('model') is None:
+        raise HTTPException(status_code=503, detail='Not loaded model')
+    result = predict(data)
+    try:
+        save_prediction(db, data, result, started)
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='Database unavailable') from error
     return result

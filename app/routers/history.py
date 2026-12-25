@@ -12,7 +12,11 @@ router = APIRouter(tags=['history'])
 Database = Annotated[Session, Depends(get_db)]
 
 
-@router.get('/history', response_model=HistoryResponse)
+@router.get(
+    '/history',
+    response_model=HistoryResponse,
+    description='история предсказаний с фильтрами и пагинацией.',
+)
 def history(
     db: Database,
     animal_type: Literal['cat', 'dog'] | None = None,
@@ -35,6 +39,7 @@ def stats(db: Database) -> StatsResponse:
 @router.delete(
     '/history',
     response_model=DeleteResponse,
+    description='удаляет всю историю предсказаний. требуется JWT.',
     dependencies=[Depends(require_user)],
     responses={
         401: {'description': 'нужен действующий токен'},

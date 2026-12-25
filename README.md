@@ -123,7 +123,7 @@ curl -X POST http://localhost:8001/forward \
   }'
 ```
 
-сервис возвращает вероятность, класс, порог и версию модели.
+сервис возвращает вероятность, класс, порог и версию модели. `/health` проверяет доступность модели и базы данных, `/info` показывает информацию о модели.
 
 историю и статистику можно посмотреть так:
 
@@ -131,6 +131,8 @@ curl -X POST http://localhost:8001/forward \
 curl 'http://localhost:8001/history?animal_type=cat&limit=10'
 curl http://localhost:8001/stats
 ```
+
+в `/stats` считаем количество сохраненных предсказаний, число положительных ответов, среднее время и квантили p50, p95 и p99. время измеряется в миллисекундах от начала обработки `/forward` до сохранения записи в базе (до commit).
 
 для удаления истории получаем токен. вместо `your_password` указываем пароль из `.env`:
 
@@ -140,7 +142,7 @@ curl -X POST http://localhost:8001/auth/token \
   --data-urlencode 'password=your_password'
 ```
 
-токен из ответа подставляем в заголовок:
+токен из ответа подставляем в заголовок. в Swagger можно нажать Authorize и ввести логин и пароль. токен действует один час:
 
 ```bash
 curl -X DELETE http://localhost:8001/history \
@@ -156,6 +158,13 @@ pip install -e '.[dev]'
 pytest
 ruff check
 mypy
+```
+
+проверяем миграции на запущенной базе из Docker:
+
+```bash
+docker compose exec app alembic current
+docker compose exec app alembic check
 ```
 
 ### вклад участников
